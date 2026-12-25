@@ -1,9 +1,23 @@
-import { boardSchema } from './schema'
+import { boardSchema, rackSchema } from './schema'
 import type { ZodType, z } from 'zod'
 import Anthropic from '@anthropic-ai/sdk'
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
 
 const anthropic = new Anthropic()
+
+export const extractRack = async (rack: File) => {
+  try {
+    return await extract(
+      rack,
+      'The following is a rack of Rummikub tiles. Extract all of the tiles on the rack.',
+      rackSchema,
+    )
+  } catch {
+    throw new Error(
+      'Failed to extract tiles on rack from image. Please try again with a different image.',
+    )
+  }
+}
 
 export const extractBoard = async (board: File) => {
   try {
@@ -14,7 +28,7 @@ export const extractBoard = async (board: File) => {
     )
   } catch {
     throw new Error(
-      'Failed to extract board from image. Please try again with a different image.',
+      'Failed to extract tiles on board from image. Please try again with a different image.',
     )
   }
 }
