@@ -16,15 +16,19 @@
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@mantine/core": "^9.9.2",
     "@mantine/hooks": "^9.9.2",
     "@tanstack/react-devtools": "0.10.17",
+    "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-router": "1.172.1",
     "@tanstack/react-router-devtools": "1.167.7",
     "@tanstack/react-start": "1.170.3",
     "@tanstack/router-core": "1.173.1",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "zod": "^4.6.7",
+    "zod-form-data": "^3.0.4"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.26.0",
