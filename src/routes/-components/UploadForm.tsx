@@ -30,7 +30,6 @@ const UploadForm = () => {
           leftSection={<CameraIcon />}
           label="Upload board image"
           name="board"
-          clearable
         />
         <FileInput
           leftSection={<CameraIcon />}

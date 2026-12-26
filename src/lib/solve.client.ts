@@ -1,14 +1,41 @@
 import { getNormalizedSet, SET_KEYS, SETS } from './sets.client'
-import { getPieceId, NUM_PIECES } from './shared'
+import { getPieceFromId, getPieceId, NUM_PIECES } from './shared'
 import type { Board, Rack } from './shared'
 import { cloneDeep, mergeWith } from 'lodash-es'
 import highsLoader from 'highs'
 
 export async function solve(rack: Rack, board: Board) {
   const model = await highsLoader()
-  const result = model.solve(buildRummikubLp(rack, board))
+  const counts = getCounts(rack, board)
+  const result = model.solve(buildRummikubLp(counts))
 
-  return result
+  if (result.Status !== 'Optimal')
+    return { success: false, error: result.Status }
+
+  const playedPieceIds = Object.keys(result.Columns)
+    .filter((key) => key.startsWith('y_'))
+    .flatMap((key) => {
+      const count = result.Columns[key].Primal
+      return Array.from({ length: count }, () => key)
+    })
+
+  const playedPieces = playedPieceIds.map((key) =>
+    getPieceFromId(Number.parseInt(key.slice(2))),
+  )
+
+  const playedSetIds = Object.keys(result.Columns)
+    .filter((key) => key.startsWith('x_'))
+    .flatMap((key) => {
+      const count = result.Columns[key].Primal
+      return Array.from({ length: count }, () => key)
+    })
+    .map((key) => Number.parseInt(key.slice(2)))
+
+  const playedSets = playedSetIds.map((setId) =>
+    SET_KEYS[setId].split(',').map((id) => getPieceFromId(Number.parseInt(id))),
+  )
+
+  return { success: true, playedPieces, playedSets }
 }
 
 // We primarily maximize the number of tiles played, but we
@@ -24,58 +51,20 @@ const M_WEIGHT = (1 / M).toFixed(6)
  * i: a tile ID (from 0 to 52) from getPieceId
  * j: candidate set index (index within SETS)
  *
- * t_i: how many times tile i is on the board, before your turn
  * w_j: how many times is set j on the board, before your turn
- *
  * x_j: how many times is set j on the board, after your turn
  * y_i: how many times is tile i moved from rack to board
  * z_j: unchanged copies of set j (min(w_j, x_j)) - for stability
  */
-function buildRummikubLp(rack: Rack, board: Board) {
-  const rackTileCounts = rack.reduce(
-    (counts, piece) => {
-      const id = getPieceId(piece)
-      counts[id] = (counts[id] || 0) + 1
-      return counts
-    },
-    {} as Record<number, number>,
-  )
-
-  const boardSetCounts: Record<number, number> = {}
-  let boardTileCounts: Record<number, number> = {}
-  for (const _set of board.sets) {
-    // split sets into sets of max length 5,
-    // since that's what we build in SETS
-    const set = cloneDeep(_set)
-    while (set.length > 0) {
-      let pieces
-      if (set.length > 5) {
-        pieces = set.splice(0, 3)
-      } else {
-        pieces = set.splice(0, set.length)
-      }
-
-      const { counts, key } = getNormalizedSet(pieces)
-      // board tile counts - merge in the tile counts for the set
-      boardTileCounts = mergeWith(
-        boardTileCounts,
-        counts,
-        (a, b) => (a ?? 0) + (b ?? 0),
-      )
-
-      // board set counts
-      const setId = SET_KEYS.indexOf(key)
-      if (setId === -1) {
-        throw new Error(`Set with key ${key} not found in SET_KEYS`)
-      }
-
-      if (!(setId in boardSetCounts)) {
-        boardSetCounts[setId] = 0
-      }
-      boardSetCounts[setId]++
-    }
-  }
-
+function buildRummikubLp({
+  rackTileCounts,
+  boardSetCounts, // w_j
+  boardTileCounts,
+}: {
+  rackTileCounts: Record<number, number>
+  boardSetCounts: Record<number, number>
+  boardTileCounts: Record<number, number>
+}) {
   const objTerms = []
   const constraints = []
   const bounds = []
@@ -154,4 +143,52 @@ function buildRummikubLp(rack: Rack, board: Board) {
     ` ${generals.join(' ')}`,
     'End',
   ].join('\n')
+}
+
+const getCounts = (rack: Rack, board: Board) => {
+  const rackTileCounts = rack.reduce(
+    (counts, piece) => {
+      const id = getPieceId(piece)
+      counts[id] = (counts[id] || 0) + 1
+      return counts
+    },
+    {} as Record<number, number>,
+  )
+
+  const boardSetCounts: Record<number, number> = {}
+  let boardTileCounts: Record<number, number> = {}
+  for (const _set of board.sets) {
+    // split sets into sets of max length 5,
+    // since that's what we build in SETS
+    const set = cloneDeep(_set)
+    while (set.length > 0) {
+      let pieces
+      if (set.length > 5) {
+        pieces = set.splice(0, 3)
+      } else {
+        pieces = set.splice(0, set.length)
+      }
+
+      const { counts, key } = getNormalizedSet(pieces)
+      // board tile counts - merge in the tile counts for the set
+      boardTileCounts = mergeWith(
+        boardTileCounts,
+        counts,
+        (a, b) => (a ?? 0) + (b ?? 0),
+      )
+
+      // board set counts
+      const setId = SET_KEYS.indexOf(key)
+      if (setId === -1) {
+        throw new Error(`Set with key ${key} not found in SET_KEYS`)
+      }
+
+      if (!(setId in boardSetCounts)) {
+        boardSetCounts[setId] = 0
+      }
+      boardSetCounts[setId]++
+    }
+  }
+
+  return { rackTileCounts, boardSetCounts, boardTileCounts }
 }

@@ -15,11 +15,20 @@ export type Piece = z.infer<typeof pieceSchema>
 export const NUM_PIECES = 53
 export const JOKER_PIECE = { type: 'joker' as const }
 export const JOKER_ID = 52
+
 export const getPieceId = (piece: z.infer<typeof pieceSchema>) => {
   if (piece.type === 'joker') return JOKER_ID
 
   const colorIndex = COLORS.indexOf(piece.color)
   return colorIndex * 13 + piece.number - 1
+}
+
+export const getPieceFromId = (id: number) => {
+  if (id === JOKER_ID) return JOKER_PIECE
+
+  const colorIndex = Math.floor(id / 13)
+  const number = (id % 13) + 1
+  return { type: 'standard' as const, color: COLORS[colorIndex], number }
 }
 
 export const rackSchema = z.array(pieceSchema)

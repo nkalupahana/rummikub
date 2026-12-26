@@ -1,15 +1,64 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Container, Stack, Title } from '@mantine/core'
-import UploadForm from './-components/UploadForm'
+import { Button, Container, Stack, Title } from '@mantine/core'
+import { useMutation } from '@tanstack/react-query'
+import { useServerFn } from '@tanstack/react-start'
+import { extractBoard, extractRack } from '#/lib/main.functions.ts'
+import UploadButton from './-components/UploadButton'
+import { solve } from '#/lib/solve.client.ts'
 
 export const Route = createFileRoute('/')({ component: Home })
 
 function Home() {
+  const extractBoardFn = useServerFn(extractBoard)
+  const extractBoardMut = useMutation({
+    mutationFn: (input: File) => {
+      const fd = new FormData()
+      fd.append('image', input)
+      return extractBoardFn({ data: fd })
+    },
+  })
+  const extractRackFn = useServerFn(extractRack)
+  const extractRackMut = useMutation({
+    mutationFn: (input: File) => {
+      const fd = new FormData()
+      fd.append('image', input)
+      return extractRackFn({ data: fd })
+    },
+  })
+  const solveMut = useMutation({
+    mutationFn: () => solve(extractRackMut.data!, extractBoardMut.data!),
+  })
+
   return (
     <Container p="xl" maw="800px">
       <Stack>
         <Title order={1}>Rummikub solver</Title>
-        <UploadForm />
+        <UploadButton
+          mutation={extractBoardMut}
+          label="Board image"
+          description={
+            extractBoardMut.isSuccess
+              ? `${extractBoardMut.data.sets.length} sets found`
+              : undefined
+          }
+        />
+        <UploadButton
+          mutation={extractRackMut}
+          label="Rack image"
+          description={
+            extractRackMut.isSuccess
+              ? `${extractRackMut.data.length} tiles found`
+              : undefined
+          }
+        />
+        <Button
+          disabled={!(extractBoardMut.isSuccess && extractRackMut.isSuccess)}
+          loading={solveMut.isPending}
+          onClick={() => solveMut.mutate()}
+        >
+          Solve
+        </Button>
+        {solveMut.isSuccess && JSON.stringify(solveMut.data, null, 2)}
       </Stack>
     </Container>
   )

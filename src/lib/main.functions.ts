@@ -1,21 +1,24 @@
 import { createServerFn } from '@tanstack/react-start'
 import { zfd } from 'zod-form-data'
-import { extractBoard, extractRack } from './extract.server'
+import {
+  extractBoard as extractBoardServer,
+  extractRack as extractRackServer,
+} from './main.server'
 
-const processBoardSchema = zfd.formData({
-  board: zfd
-    .file()
-    .refine((file) => file.type === 'image/jpeg', 'Must be a JPEG image'),
-  rack: zfd
+const extractSchema = zfd.formData({
+  image: zfd
     .file()
     .refine((file) => file.type === 'image/jpeg', 'Must be a JPEG image'),
 })
 
-export const processBoard = createServerFn({ method: 'POST' })
-  .validator(processBoardSchema)
+export const extractBoard = createServerFn({ method: 'POST' })
+  .validator(extractSchema)
   .handler(async ({ data }) => {
-    const [board, rack] = await Promise.all([
-      extractBoard(data.board),
-      extractRack(data.rack),
-    ])
+    return await extractBoardServer(data.image)
+  })
+
+export const extractRack = createServerFn({ method: 'POST' })
+  .validator(extractSchema)
+  .handler(async ({ data }) => {
+    return await extractRackServer(data.image)
   })
