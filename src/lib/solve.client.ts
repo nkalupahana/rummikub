@@ -2,6 +2,14 @@ import { getNormalizedSet, SET_KEYS, SETS } from './sets.client'
 import { getPieceId, NUM_PIECES } from './shared'
 import type { Board, Rack } from './shared'
 import { cloneDeep, mergeWith } from 'lodash-es'
+import highsLoader from 'highs'
+
+export async function solve(rack: Rack, board: Board) {
+  const model = await highsLoader()
+  const result = model.solve(buildRummikubLp(rack, board))
+
+  return result
+}
 
 // We primarily maximize the number of tiles played, but we
 // also want to keep sets on the board as stable as possible.
@@ -23,7 +31,7 @@ const M_WEIGHT = (1 / M).toFixed(6)
  * y_i: how many times is tile i moved from rack to board
  * z_j: unchanged copies of set j (min(w_j, x_j)) - for stability
  */
-export function buildRummikubLp(rack: Rack, board: Board) {
+function buildRummikubLp(rack: Rack, board: Board) {
   const rackTileCounts = rack.reduce(
     (counts, piece) => {
       const id = getPieceId(piece)
