@@ -1,4 +1,4 @@
-import { boardSchema, rackSchema } from './schema'
+import { boardSchema, rackSchema } from './shared'
 import type { ZodType, z } from 'zod'
 import Anthropic from '@anthropic-ai/sdk'
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'

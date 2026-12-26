@@ -1,0 +1,30 @@
+import { z } from 'zod'
+
+export const COLORS = ['blue', 'red', 'orange', 'black'] as const
+export const NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] as const
+export const pieceSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('standard'),
+    color: z.enum(COLORS),
+    number: z.literal(NUMBERS),
+  }),
+  z.object({ type: z.literal('joker') }),
+])
+export type Piece = z.infer<typeof pieceSchema>
+
+export const NUM_PIECES = 53
+export const JOKER_PIECE = { type: 'joker' as const }
+export const JOKER_ID = 52
+export const getPieceId = (piece: z.infer<typeof pieceSchema>) => {
+  if (piece.type === 'joker') return JOKER_ID
+
+  const colorIndex = COLORS.indexOf(piece.color)
+  return colorIndex * 13 + piece.number - 1
+}
+
+export const rackSchema = z.array(pieceSchema)
+export type Rack = z.infer<typeof rackSchema>
+export const boardSchema = z.object({
+  sets: z.array(z.array(pieceSchema)),
+})
+export type Board = z.infer<typeof boardSchema>
