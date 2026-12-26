@@ -62,8 +62,8 @@ Steps should mimic the steps that a human would take to solve the board. If a hu
 Add steps until you get to the final board state.`
 
     const result = await anthropic.messages.parse({
-      model: 'claude-opus-5-6',
-      max_tokens: 10_000,
+      model: 'claude-sonnet-5-6',
+      max_tokens: 20_000,
       messages: [{ role: 'user', content: prompt }],
       output_config: {
         format: zodOutputFormat(solveStepsSchema),
@@ -71,14 +71,12 @@ Add steps until you get to the final board state.`
       },
     })
 
-    if (
-      result.stop_reason !== 'end_turn' ||
-      result.content[0].type !== 'text'
-    ) {
+    if (result.stop_reason !== 'end_turn' || !result.parsed_output) {
+      console.error(result)
       throw new Error('Failed to get solution steps.')
     }
 
-    return JSON.parse(result.content[0].text)
+    return result.parsed_output
   } catch (e) {
     console.error(e)
     throw new Error('Failed to get solution steps.')
@@ -94,7 +92,7 @@ const extractFromImage = async <T extends ZodType>(
   const imageBase64 = Buffer.from(imageData).toString('base64')
 
   const result = await anthropic.messages.parse({
-    model: 'claude-opus-5-6',
+    model: 'claude-sonnet-5-6',
     max_tokens: 3000,
     system: prompt,
     messages: [
@@ -115,9 +113,9 @@ const extractFromImage = async <T extends ZodType>(
     output_config: { format: zodOutputFormat(schema), effort: 'low' },
   })
 
-  if (result.stop_reason !== 'end_turn' || result.content[0].type !== 'text') {
+  if (result.stop_reason !== 'end_turn' || !result.parsed_output) {
     throw new Error('Failed to extract board')
   }
 
-  return JSON.parse(result.content[0].text)
+  return result.parsed_output
 }
