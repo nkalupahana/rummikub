@@ -1,10 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Button, Container, Stack, Title } from '@mantine/core'
+import { Alert, Button, Container, Stack, Title } from '@mantine/core'
 import { useMutation } from '@tanstack/react-query'
 import { useServerFn } from '@tanstack/react-start'
 import { extractBoard, extractRack } from '#/lib/main.functions.ts'
 import UploadButton from './-components/UploadButton'
 import { solve } from '#/lib/solve.client.ts'
+import SolutionViewer from './-components/SolutionViewer'
 
 export const Route = createFileRoute('/')({ component: Home })
 
@@ -58,7 +59,15 @@ function Home() {
         >
           Solve
         </Button>
-        {solveMut.isSuccess && JSON.stringify(solveMut.data, null, 2)}
+        {solveMut.isSuccess && (
+          <SolutionViewer
+            board={extractBoardMut.data!}
+            solution={solveMut.data}
+          />
+        )}
+        {solveMut.isError && (
+          <Alert color="red">Failed to solve ({solveMut.error.message})</Alert>
+        )}
       </Stack>
     </Container>
   )

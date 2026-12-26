@@ -4,13 +4,13 @@ import type { Board, Rack } from './shared'
 import { cloneDeep, mergeWith } from 'lodash-es'
 import highsLoader from 'highs'
 
+export type SolveResult = Awaited<ReturnType<typeof solve>>
 export async function solve(rack: Rack, board: Board) {
   const model = await highsLoader()
   const counts = getCounts(rack, board)
   const result = model.solve(buildRummikubLp(counts))
 
-  if (result.Status !== 'Optimal')
-    return { success: false, error: result.Status }
+  if (result.Status !== 'Optimal') throw new Error(result.Status)
 
   const playedPieceIds = Object.keys(result.Columns)
     .filter((key) => key.startsWith('y_'))
@@ -35,7 +35,7 @@ export async function solve(rack: Rack, board: Board) {
     SET_KEYS[setId].split(',').map((id) => getPieceFromId(Number.parseInt(id))),
   )
 
-  return { success: true, playedPieces, playedSets }
+  return { playedPieces, playedSets }
 }
 
 // We primarily maximize the number of tiles played, but we

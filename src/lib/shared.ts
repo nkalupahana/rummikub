@@ -6,7 +6,7 @@ export const pieceSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('standard'),
     color: z.enum(COLORS),
-    number: z.literal(NUMBERS),
+    number: z.number().int().min(1).max(13),
   }),
   z.object({ type: z.literal('joker') }),
 ])
@@ -37,3 +37,8 @@ export const boardSchema = z.object({
   sets: z.array(z.array(pieceSchema)),
 })
 export type Board = z.infer<typeof boardSchema>
+
+export const solveStepsSchema = z.object({
+  steps: boardSchema.array(),
+})
+export type SolveSteps = z.infer<typeof solveStepsSchema>
