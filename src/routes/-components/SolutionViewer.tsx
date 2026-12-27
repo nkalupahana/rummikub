@@ -4,7 +4,8 @@ import type { SolveResult } from '#/lib/solve.client.ts'
 import { useQuery } from '@tanstack/react-query'
 import { useServerFn } from '@tanstack/react-start'
 import { useState } from 'react'
-import { Box, Button, Group, Stack, Text } from '@mantine/core'
+import { Box, Button, Group, Loader, Stack, Text } from '@mantine/core'
+import StepViewer from './StepViewer'
 import Tile from './Tile'
 
 type SolutionStage = 'number' | 'tiles' | 'steps'
@@ -17,7 +18,6 @@ const SolutionViewer = ({
   solution: SolveResult
 }) => {
   const [stage, setStage] = useState<SolutionStage>('number')
-  const [stepIdx, setStepIdx] = useState(0)
   const getSolveStepsFn = useServerFn(getSolveSteps)
   const { data } = useQuery({
     queryKey: ['solve-steps', solution],
@@ -35,8 +35,6 @@ const SolutionViewer = ({
     refetchOnReconnect: false,
     refetchOnMount: false,
   })
-
-  console.log(data)
 
   if (stage === 'number') {
     return (
@@ -61,7 +59,6 @@ const SolutionViewer = ({
           <Button
             onClick={() => {
               setStage('steps')
-              setStepIdx(0)
             }}
           >
             View steps
@@ -71,7 +68,7 @@ const SolutionViewer = ({
     )
   }
 
-  return <p>to implement</p>
+  return data ? <StepViewer steps={data.steps} /> : <Loader />
 }
 
 export default SolutionViewer
