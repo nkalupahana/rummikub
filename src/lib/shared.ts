@@ -39,6 +39,10 @@ export const boardSchema = z.object({
 export type Board = z.infer<typeof boardSchema>
 
 export const solveStepsSchema = z.object({
-  steps: boardSchema.array(),
+  steps: z.array(
+    z.object({
+      sets: z.array(z.array(pieceSchema.and(z.object({ id: z.string() })))),
+    }),
+  ),
 })
 export type SolveSteps = z.infer<typeof solveStepsSchema>
