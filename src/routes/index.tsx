@@ -1,11 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Alert, Button, Container, Stack, Title } from '@mantine/core'
 import { useMutation } from '@tanstack/react-query'
-import { useServerFn } from '@tanstack/react-start'
+import { createClientOnlyFn, useServerFn } from '@tanstack/react-start'
 import { extractBoard, extractRack } from '#/lib/main.functions.ts'
 import UploadButton from './-components/UploadButton'
 import { solve } from '#/lib/solve.client.ts'
 import SolutionViewer from './-components/SolutionViewer'
+
+// we solve on client to stay within Cloudflare's execution limits
+const solveOnClient = createClientOnlyFn(solve)
 
 export const Route = createFileRoute('/')({ component: Home })
 
@@ -27,7 +30,8 @@ function Home() {
     },
   })
   const solveMut = useMutation({
-    mutationFn: () => solve(extractRackMut.data!, extractBoardMut.data!),
+    mutationFn: () =>
+      solveOnClient(extractRackMut.data!, extractBoardMut.data!),
   })
 
   return (
