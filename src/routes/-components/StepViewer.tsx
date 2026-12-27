@@ -3,6 +3,7 @@ import { Box, Button, Group, Stack } from '@mantine/core'
 import { ViewTransition, startTransition, useState } from 'react'
 import Tile from './Tile'
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react'
+import Footer from './Footer'
 
 const NamedTile = ({ piece }: { piece: PieceWithId }) => (
   <ViewTransition name={piece.id}>
@@ -34,7 +35,7 @@ const StepViewer = ({ steps }: SolveSteps) => {
       </Group>
 
       {/* footer */}
-      <Stack p="md" style={{ position: 'fixed', bottom: 0, left: 0, right: 0 }}>
+      <Footer>
         <Group gap={4} mih={88} justify="center">
           {rack.map((p) => (
             <NamedTile key={p.id} piece={p} />
@@ -61,7 +62,7 @@ const StepViewer = ({ steps }: SolveSteps) => {
             <CaretRightIcon />
           </Button>
         </Group>
-      </Stack>
+      </Footer>
     </Stack>
   )
 }

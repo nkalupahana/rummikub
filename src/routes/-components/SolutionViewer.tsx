@@ -7,6 +7,8 @@ import { useState } from 'react'
 import { Box, Button, Group, Loader, Stack, Text } from '@mantine/core'
 import StepViewer from './StepViewer'
 import Tile from './Tile'
+import Footer from './Footer'
+import { ArrowRightIcon } from '@phosphor-icons/react'
 
 type SolutionStage = 'number' | 'tiles' | 'steps'
 
@@ -17,6 +19,7 @@ const SolutionViewer = ({
   board: Board
   solution: SolveResult
 }) => {
+  const playablePieces = solution.playedPieces.length
   const [stage, setStage] = useState<SolutionStage>('number')
   const getSolveStepsFn = useServerFn(getSolveSteps)
   const { data } = useQuery({
@@ -34,14 +37,29 @@ const SolutionViewer = ({
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     refetchOnMount: false,
+    enabled: playablePieces > 0,
   })
 
   if (stage === 'number') {
     return (
       <>
-        <Text size="lg">You have the ability to play</Text>
-        <Text size="xl">{solution.playedPieces.length} tiles</Text>
-        <Button onClick={() => setStage('tiles')}>View tiles</Button>
+        <Stack align="center" pt="xl" gap={0}>
+          <Text size="lg">You have the ability to play</Text>
+          <Text style={{ fontSize: 48, fontWeight: 'bold' }}>
+            {playablePieces} {playablePieces === 1 ? 'tile' : 'tiles'}
+          </Text>
+        </Stack>
+        <Footer>
+          <Group justify="center">
+            <Button
+              disabled={playablePieces === 0}
+              onClick={() => setStage('tiles')}
+              rightSection={<ArrowRightIcon />}
+            >
+              View tiles
+            </Button>
+          </Group>
+        </Footer>
       </>
     )
   }
@@ -55,15 +73,18 @@ const SolutionViewer = ({
             <Tile key={i} piece={p} />
           ))}
         </Group>
-        <Box>
-          <Button
-            onClick={() => {
-              setStage('steps')
-            }}
-          >
-            View steps
-          </Button>
-        </Box>
+        <Footer>
+          <Group justify="center">
+            <Button
+              rightSection={<ArrowRightIcon />}
+              onClick={() => {
+                setStage('steps')
+              }}
+            >
+              View steps
+            </Button>
+          </Group>
+        </Footer>
       </Stack>
     )
   }
