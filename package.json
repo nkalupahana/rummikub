@@ -38,7 +38,6 @@
     "@cloudflare/vite-plugin": "^1.26.0",
     "@tanstack/devtools-vite": "0.8.8",
     "@tanstack/eslint-config": "0.5.0",
-    "@tanstack/intent": "0.5.7",
     "@types/lodash-es": "^4.17.12",
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.0",
@@ -60,29 +59,6 @@
       "lightningcss",
       "sharp",
       "workerd"
-    ]
-  },
-  "intent": {
-    "skills": [
-      "@cloudflare/vite-plugin",
-      "@tanstack/devtools-vite",
-      "@tanstack/eslint-config",
-      "@tanstack/react-devtools",
-      "@tanstack/react-router",
-      "@tanstack/react-router-devtools",
-      "@tanstack/react-start",
-      "@tanstack/router-core",
-      "@types/node",
-      "@types/react",
-      "@types/react-dom",
-      "@vitejs/plugin-react",
-      "eslint",
-      "prettier",
-      "react",
-      "react-dom",
-      "typescript",
-      "vite",
-      "wrangler"
     ]
   }
 }
