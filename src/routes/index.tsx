@@ -31,44 +31,48 @@ function Home() {
   })
 
   return (
-    <Container p="xl" maw="800px">
-      <Stack>
-        <Title order={1}>Rummikub solver</Title>
-        <UploadButton
-          mutation={extractBoardMut}
-          label="Board image"
-          description={
-            extractBoardMut.isSuccess
-              ? `${extractBoardMut.data.sets.length} sets found`
-              : undefined
-          }
-        />
-        <UploadButton
-          mutation={extractRackMut}
-          label="Rack image"
-          description={
-            extractRackMut.isSuccess
-              ? `${extractRackMut.data.length} tiles found`
-              : undefined
-          }
-        />
-        <Button
-          disabled={!(extractBoardMut.isSuccess && extractRackMut.isSuccess)}
-          loading={solveMut.isPending}
-          onClick={() => solveMut.mutate()}
-        >
-          Solve
-        </Button>
-        {solveMut.isSuccess && (
-          <SolutionViewer
-            board={extractBoardMut.data!}
-            solution={solveMut.data}
+    <Container p="lg" maw="800px">
+      {!solveMut.isSuccess && (
+        <Stack>
+          <Title order={1}>Rummikub solver</Title>
+          <UploadButton
+            mutation={extractBoardMut}
+            label="Board image"
+            description={
+              extractBoardMut.isSuccess
+                ? `${extractBoardMut.data.sets.length} sets found`
+                : undefined
+            }
           />
-        )}
-        {solveMut.isError && (
-          <Alert color="red">Failed to solve ({solveMut.error.message})</Alert>
-        )}
-      </Stack>
+          <UploadButton
+            mutation={extractRackMut}
+            label="Rack image"
+            description={
+              extractRackMut.isSuccess
+                ? `${extractRackMut.data.length} tiles found`
+                : undefined
+            }
+          />
+          <Button
+            disabled={!(extractBoardMut.isSuccess && extractRackMut.isSuccess)}
+            loading={solveMut.isPending}
+            onClick={() => solveMut.mutate()}
+          >
+            Solve
+          </Button>
+          {solveMut.isError && (
+            <Alert color="red">
+              Failed to solve ({solveMut.error.message})
+            </Alert>
+          )}
+        </Stack>
+      )}
+      {solveMut.isSuccess && (
+        <SolutionViewer
+          board={extractBoardMut.data!}
+          solution={solveMut.data}
+        />
+      )}
     </Container>
   )
 }
