@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Alert, Button, Container, Stack, Title } from '@mantine/core'
+import { Alert, Box, Button, Container, Stack, Title } from '@mantine/core'
 import { useMutation } from '@tanstack/react-query'
 import { createClientOnlyFn, useServerFn } from '@tanstack/react-start'
 import { extractBoard, extractRack } from '#/lib/main.functions.ts'
@@ -57,13 +57,17 @@ function Home() {
                 : undefined
             }
           />
-          <Button
-            disabled={!(extractBoardMut.isSuccess && extractRackMut.isSuccess)}
-            loading={solveMut.isPending}
-            onClick={() => solveMut.mutate()}
-          >
-            Solve
-          </Button>
+          <Box>
+            <Button
+              disabled={
+                !(extractBoardMut.isSuccess && extractRackMut.isSuccess)
+              }
+              loading={solveMut.isPending}
+              onClick={() => solveMut.mutate()}
+            >
+              Solve
+            </Button>
+          </Box>
           {solveMut.isError && (
             <Alert color="red">
               Failed to solve ({solveMut.error.message})
