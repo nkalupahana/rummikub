@@ -12,6 +12,19 @@ export const pieceSchema = z.discriminatedUnion('type', [
 ])
 export type Piece = z.infer<typeof pieceSchema>
 
+// not ANDing/spreading this because discriminated unions
+// don't really play well with schema extension
+const pieceWithIdSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('standard'),
+    id: z.string(),
+    color: z.enum(COLORS),
+    number: z.number().int().min(1).max(13),
+  }),
+  z.object({ type: z.literal('joker'), id: z.string() }),
+])
+export type PieceWithId = z.infer<typeof pieceWithIdSchema>
+
 export const NUM_PIECES = 53
 export const JOKER_PIECE = { type: 'joker' as const }
 export const JOKER_ID = 52
@@ -41,7 +54,7 @@ export type Board = z.infer<typeof boardSchema>
 export const solveStepsSchema = z.object({
   steps: z.array(
     z.object({
-      sets: z.array(z.array(pieceSchema.and(z.object({ id: z.string() })))),
+      sets: z.array(z.array(pieceWithIdSchema)),
     }),
   ),
 })
